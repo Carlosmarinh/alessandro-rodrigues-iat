@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-tech: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-carbon: #08090A;
+  --color-gunmetal: #121417;
+  --color-field: #0D0F12;
+  --color-steel: #262A30;
+  --color-brass: #C8963E;
+  --color-brass-light: #DFB15B;
+  --color-brass-dark: #9B7128;
+  --color-laser: #B91C1C;
+}
+
+@layer base {
+  html {
+    background-color: #08090A;
+    color: #E6E8EB;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: #08090A;
+    overflow-x: hidden;
+  }
+}
+
+/* Textura sutil de fibra de carbono + malha tática de precisão */
+.bg-carbon-tactical {
+  background-color: #08090A;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(200, 150, 62, 0.085) 0%, rgba(200, 150, 62, 0.015) 38%, transparent 65%),
+    radial-gradient(circle at 50% 100%, rgba(185, 28, 28, 0.04) 0%, transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.018) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.014) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(255, 255, 255, 0.014) 25%, #08090A 25%);
+  background-position: 0 0, 0 0, 4px 0, 4px 0, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 8px 8px, 8px 8px, 8px 8px, 8px 8px;
+}
+
+/* Grade óptica sutil estilo telemetria / retícula */
+.bg-reticle-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 18%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+}
+
+/* Efeito de brilho metálico (metallic sheen) ao passar o mouse / tocar */
+.metallic-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.metallic-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 35%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0.06) 65%,
+    transparent 100%
+  );
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.metallic-sheen:hover::after,
+.metallic-sheen:active::after {
+  transform: translateX(115%) skewX(-22deg);
+}
+
+/* Brilho metálico sutil para cards escuros */
+.metallic-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.metallic-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(200, 150, 62, 0.04) 40%,
+    rgba(200, 150, 62, 0.14) 50%,
+    rgba(200, 150, 62, 0.04) 60%,
+    transparent 100%
+  );
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.metallic-card-sheen:hover::after,
+.metallic-card-sheen:active::after {
+  transform: translateX(120%) skewX(-22deg);
+}
+
+/* Select escuro customizado sem seta padrão do navegador */
+.tactical-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23C8963E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+}
+
+/* Pulso tático do indicador laser */
+@keyframes laser-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(185, 28, 28, 0.9), 0 0 2px rgba(239, 68, 68, 1);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 3px rgba(185, 28, 28, 0.45);
+  }
+}
+
+.animate-laser-pulse {
+  animation: laser-pulse 2.2s ease-in-out infinite;
+}
+
+/* Rotação lenta e sutil do anel externo da retícula */
+@keyframes reticle-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-reticle-slow {
+  animation: reticle-orbit 60s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reticle-slow,
+  .animate-laser-pulse {
+    animation: none;
+  }
+}
