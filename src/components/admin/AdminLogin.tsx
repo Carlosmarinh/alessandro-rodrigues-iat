@@ -9,7 +9,7 @@ import {
   Mail,
   ShieldCheck,
 } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from '../../lib/supabase'
+import { isSupabaseConfigured, supabase, supabaseConfigError } from '../../lib/supabase'
 import { navigateToRoute } from '../../utils/router'
 import { ReticleIcon } from '../TacticalIcons'
 
@@ -26,7 +26,8 @@ export function AdminLogin() {
 
     if (!isSupabaseConfigured || !supabase) {
       setErrorMessage(
-        'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para habilitar a autenticação.'
+        supabaseConfigError ??
+          'Supabase não configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para habilitar a autenticação.'
       )
       return
     }

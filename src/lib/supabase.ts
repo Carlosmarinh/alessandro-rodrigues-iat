@@ -1,18 +1,48 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+function cleanEnvValue(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  return value.trim().replace(/^["']|["']$/g, '').trim()
+}
 
-export const isSupabaseConfigured = Boolean(
-  supabaseUrl &&
-    supabaseAnonKey &&
-    !supabaseUrl.includes('seu-projeto.supabase.co') &&
-    !supabaseAnonKey.includes('sua-chave-anon')
-)
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl!, supabaseAnonKey!)
-  : null
+const rawSupabaseUrl = cleanEnvValue(import.meta.env.VITE_SUPABASE_URL)
+const rawSupabaseAnonKey = cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY)
+
+let supabaseInstance: SupabaseClient | null = null
+let configError: string | null = null
+
+const hasPlaceholder =
+  rawSupabaseUrl.includes('seu-projeto.supabase.co') ||
+  rawSupabaseAnonKey.includes('sua-chave-anon')
+
+if (!rawSupabaseUrl || !rawSupabaseAnonKey || hasPlaceholder) {
+  configError =
+    'Integração Supabase pendente de configuração (defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY).'
+} else if (!isValidHttpUrl(rawSupabaseUrl)) {
+  configError =
+    'A variável VITE_SUPABASE_URL está em formato inválido. Ela deve ser uma URL completa começando com https:// (ex.: https://seu-id.supabase.co).'
+} else {
+  try {
+    supabaseInstance = createClient(rawSupabaseUrl, rawSupabaseAnonKey)
+  } catch {
+    supabaseInstance = null
+    configError =
+      'Não foi possível inicializar o cliente Supabase. Verifique VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.'
+  }
+}
+
+export const supabase: SupabaseClient | null = supabaseInstance
+export const isSupabaseConfigured = Boolean(supabaseInstance)
+export const supabaseConfigError = configError
 
 export type LeadStatus = 'novo' | 'em_atendimento' | 'concluido'
 
@@ -55,7 +85,8 @@ export async function submitLeadTiro(payload: LeadTiroPayload): Promise<SubmitLe
     return {
       ok: false,
       errorMessage:
-        'Integração Supabase pendente de configuração (defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env). Você ainda pode enviar seus dados diretamente pelo WhatsApp abaixo.',
+        supabaseConfigError ??
+        'Integração Supabase indisponível no momento. Você ainda pode enviar seus dados diretamente pelo WhatsApp abaixo.',
     }
   }
 
@@ -88,7 +119,8 @@ export async function fetchLeadsTiro(): Promise<{
   if (!supabase) {
     return {
       data: [],
-      errorMessage: 'Supabase não configurado nas variáveis de ambiente.',
+      errorMessage:
+        supabaseConfigError ?? 'Supabase não configurado nas variáveis de ambiente.',
     }
   }
 
@@ -113,7 +145,10 @@ export async function updateLeadStatus(
   status: LeadStatus
 ): Promise<SubmitLeadResult> {
   if (!supabase) {
-    return { ok: false, errorMessage: 'Supabase não configurado.' }
+    return {
+      ok: false,
+      errorMessage: supabaseConfigError ?? 'Supabase não configurado.',
+    }
   }
 
   const { error } = await supabase
@@ -134,7 +169,10 @@ export async function updateLeadStatus(
 
 export async function deleteLeadTiro(id: string): Promise<SubmitLeadResult> {
   if (!supabase) {
-    return { ok: false, errorMessage: 'Supabase não configurado.' }
+    return {
+      ok: false,
+      errorMessage: supabaseConfigError ?? 'Supabase não configurado.',
+    }
   }
 
   const { error } = await supabase.from('leads_tiro').delete().eq('id', id)
