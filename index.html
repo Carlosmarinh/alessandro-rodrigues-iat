@@ -15,13 +15,25 @@
       content="Instrutor de Armamento e Tiro | Treinador de Tiro Esportivo. Agende sua instrução ou solicite orçamento."
     />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Restaura rota SPA (/admin) quando redirecionado via 404.html do GitHub Pages
+      (function () {
+        try {
+          var redirect = sessionStorage.getItem('spa_redirect_path');
+          if (redirect) {
+            sessionStorage.removeItem('spa_redirect_path');
+            window.history.replaceState(null, '', redirect);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#08090A] text-[#E6E8EB] antialiased selection:bg-[#C8963E]/30 selection:text-[#F4D392]">
     <div id="root"></div>

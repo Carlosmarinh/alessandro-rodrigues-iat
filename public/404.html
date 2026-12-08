@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecionando...</title>
+    <script>
+      // Redirecionamento SPA para GitHub Pages (preserva rotas como /admin)
+      (function () {
+        var pathSegmentsToKeep = window.location.hostname.endsWith('github.io') ? 1 : 0;
+        var l = window.location;
+        var segments = l.pathname.split('/').filter(Boolean);
+        var base = pathSegmentsToKeep > 0 && segments.length > 0
+          ? '/' + segments.slice(0, pathSegmentsToKeep).join('/') + '/'
+          : '/';
+        var target = l.pathname + l.search + l.hash;
+        try {
+          sessionStorage.setItem('spa_redirect_path', target);
+        } catch (e) {}
+        l.replace(l.protocol + '//' + l.host + base);
+      })();
+    </script>
+  </head>
+  <body style="background:#08090A;color:#E6E8EB;font-family:sans-serif;"></body>
+</html>

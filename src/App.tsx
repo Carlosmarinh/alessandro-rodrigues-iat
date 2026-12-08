@@ -1,11 +1,26 @@
+import { useEffect, useState } from 'react'
 import { DirectActions } from './components/DirectActions'
 import { Footer } from './components/Footer'
 import { HeroHeader } from './components/HeroHeader'
 import { LeadForm } from './components/LeadForm'
 import { PillarsSection } from './components/PillarsSection'
 import { TelemetryDivider } from './components/TacticalIcons'
+import { AdminPage } from './components/admin/AdminPage'
+import { resolveCurrentRoute, type AppRoute } from './utils/router'
 
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() => resolveCurrentRoute())
+
+  useEffect(() => {
+    const syncRoute = () => setRoute(resolveCurrentRoute())
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
+    }
+  }, [])
+
   return (
     <div className="bg-carbon-tactical relative min-h-dvh w-full overflow-x-hidden">
       {/* Malha tática / retícula de fundo */}
@@ -34,22 +49,26 @@ export default function App() {
         <line x1="10" y1="300" x2="590" y2="300" stroke="#E6E8EB" strokeWidth="0.75" />
       </svg>
 
-      {/* Container Mobile-First (máximo de 480px centralizado no desktop) */}
-      <main className="relative z-10 mx-auto w-full max-w-[480px] px-4 py-6 sm:px-5 sm:py-8">
-        <HeroHeader />
+      {route === 'admin' ? (
+        <AdminPage />
+      ) : (
+        /* Container Mobile-First (máximo de 480px centralizado no desktop) */
+        <main className="relative z-10 mx-auto w-full max-w-[480px] px-4 py-6 sm:px-5 sm:py-8">
+          <HeroHeader />
 
-        <DirectActions />
+          <DirectActions />
 
-        <TelemetryDivider label="PILARES DA INSTRUÇÃO" code="01—03" />
+          <TelemetryDivider label="PILARES DA INSTRUÇÃO" code="01—03" />
 
-        <PillarsSection />
+          <PillarsSection />
 
-        <TelemetryDivider label="ATENDIMENTO & ORÇAMENTO" code="IAT" />
+          <TelemetryDivider label="ATENDIMENTO & ORÇAMENTO" code="IAT" />
 
-        <LeadForm />
+          <LeadForm />
 
-        <Footer />
-      </main>
+          <Footer />
+        </main>
+      )}
     </div>
   )
 }
